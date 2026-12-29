@@ -1,0 +1,61 @@
+name: SheetCase
+description: Test the effect of independent edits on one XLSX output and report failing addresses.
+branding:
+  icon: check-square
+  color: green
+inputs:
+  file:
+    description: Trusted XLSX file relative to your checkout
+    required: true
+  sheet:
+    description: Exact worksheet name
+    required: true
+  inputs:
+    description: Numeric literals to edit separately, e.g. B3:B7
+    required: true
+  output:
+    description: Output cell, e.g. B9
+    required: true
+  step:
+    description: Amount to add to each input
+    required: true
+  expect-change:
+    description: Expected output change for each edit. Supply this or reference.
+    required: false
+  reference:
+    description: Approved XLSX file with matching sheet, addresses and input values
+    required: false
+  tolerance:
+    description: Absolute numeric tolerance
+    default: "0.0000001"
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.13.9"
+        enable-cache: "false"
+    - name: Check XLSX behavior
+      shell: bash
+      env:
+        WORKBOOK: ${{ inputs.file }}
+        SHEET_NAME: ${{ inputs.sheet }}
+        INPUT_RANGE: ${{ inputs.inputs }}
+        RESULT_CELL: ${{ inputs.output }}
+        DELTA: ${{ inputs.step }}
+        EXPECTED: ${{ inputs.expect-change }}
+        REFERENCE: ${{ inputs.reference }}
+        TOLERANCE: ${{ inputs.tolerance }}
+      run: |
+        set -euo pipefail
+        rule=()
+        if [[ -n "$REFERENCE" ]]; then
+          rule+=("--reference=$REFERENCE")
+        fi
+        if [[ -n "$EXPECTED" ]]; then
+          rule+=("--expect-change=$EXPECTED")
+        fi
+        uv run --quiet --locked --no-dev --python 3.12.16 --project "$GITHUB_ACTION_PATH" \
+          sheetcase --redact "--sheet=$SHEET_NAME" "--inputs=$INPUT_RANGE" \
+          "--output=$RESULT_CELL" "--step=$DELTA" "--tol=$TOLERANCE" \
+          "${rule[@]}" -- "$WORKBOOK"

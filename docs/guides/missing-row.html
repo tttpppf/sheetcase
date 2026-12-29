@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A $420 quote has a blank-looking line for late additions. B7 contains zero. When the customer adds $7, the total should become $427. Both the broken and corrected formulas initially return $420.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'">
+  <title>Find a row missing from an Excel SUM · SheetCase</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Primary">
+    <a class="brand" href="../" aria-label="SheetCase home">
+      <svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="currentColor"/>
+        <path d="M8 10h20M8 17h10M8 24h6M14 10v14M20 23l3 3 6-8" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>SheetCase
+    </a>
+    <a href="../#guides">Guides</a>
+    <a href="https://github.com/tttpppf/sheetcase">GitHub ↗</a>
+  </nav>
+</header>
+<main class="wrap guide">
+  <p class="kicker">SheetCase / Excel formula checks</p>
+  <h1>Find a row missing from an Excel SUM</h1>
+  <p>A $420 quote has a blank-looking line for late additions. B7 contains zero. When the customer adds $7, the total should become $427. Both the broken and corrected formulas initially return $420.</p>
+  <a class="primary" href="../?example=miss">Try this example in your browser ↗</a>
+  <h2>Change one charge at a time</h2>
+  <p>Use the quote specification to identify the five input cells, B3 through B7. Add $7 to one of them, check B9, then undo that edit before testing the next row.</p>
+  <table>
+    <thead><tr><th>Input</th><th>Change</th><th>Expected B9</th><th>Actual B9</th></tr></thead>
+    <tbody>
+      <tr><td>B3</td><td>230 → 237</td><td>427</td><td>427</td></tr>
+      <tr class="bad"><td>B7</td><td>0 → 7</td><td>427</td><td>420</td></tr>
+    </tbody>
+  </table>
+  <p>Read the range in B9. In this file it is <code>=SUM(B3:B6)</code>. It stops one row before the last charge. Changing B3 through B6 works. Changing B7 leaves B9 at $420.</p>
+  <h2>Correct the total</h2>
+  <p>Extend the range to include the final charge. In your own files, first check that every row is a charge and that you are not adding a subtotal twice.</p>
+  <pre>=SUM(B3:B7)</pre>
+  <p>Repeat all five independent edits. Each one should now return $427. A matching change tests the relationship. Verify the starting amount separately.</p>
+  <h2>Automate the same test</h2>
+  <p>Install the <a href="https://github.com/tttpppf/sheetcase#quick-start">SheetCase CLI</a> and run this from the example checkout.</p>
+  <pre>sheetcase examples/miss.xlsx --sheet Quote --inputs B3:B7 --output B9 --step 7 --expect-change 7</pre>
+  <p>This example exits with code 1. Replace the filename with <code>examples/ok.xlsx</code> to check the corrected version, which exits with code 0.</p>
+  <p><a href="../?example=ok">Check the corrected formula</a> · <a href="../#guides">All guides</a></p>
+</main>
+</body>
+</html>

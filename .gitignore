@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.ruff_cache/
+.DS_Store
+*.xlsx
+!examples/*.xlsx

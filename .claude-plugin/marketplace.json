@@ -1,0 +1,12 @@
+{
+  "name": "sheetcase-tools",
+  "description": "Local workbook checks with the SheetCase CLI.",
+  "owner": { "name": "tttpppf" },
+  "plugins": [
+    {
+      "name": "sheetcase",
+      "source": "./plugins/sheetcase",
+      "description": "Check how a local XLSX formula responds to changes in its inputs."
+    }
+  ]
+}

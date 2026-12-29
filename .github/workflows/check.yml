@@ -1,0 +1,33 @@
+name: Check release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the example using the local action
+        uses: ./
+        with:
+          file: examples/ok.xlsx
+          sheet: Quote
+          inputs: B3:B7
+          output: B9
+          step: "7"
+          expect-change: "7"
+      - name: Run lint and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --locked --python 3.12.16 --extra mcp
+          .venv/bin/ruff check src tests
+          .venv/bin/ruff format --check src tests
+          .venv/bin/python -m unittest discover -s tests -v
+          uv build --no-sources

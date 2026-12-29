@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test whether an Excel total responds to each row. Catch an omitted row or a hardcoded total with a free local XLSX check, without sending your spreadsheet anywhere.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SheetCase · Test an Excel total for missing rows</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./xlsx.js"></script>
+  <script defer src="./check.js"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Primary">
+    <a class="brand" href="./" aria-label="SheetCase home">
+      <svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="currentColor"/>
+        <path d="M8 10h20M8 17h10M8 24h6M14 10v14M20 23l3 3 6-8" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>SheetCase
+    </a>
+    <a href="#guides">Guides</a>
+    <a href="https://github.com/tttpppf/sheetcase">GitHub ↗</a>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="kicker">Free Excel total checker</p>
+      <h1>Does every row count?</h1>
+      <p>The quote adds up to <strong>$420</strong>. Its formula skips a row that’s zero today. Add $7 there and the total still reads $420.</p>
+    </div>
+    <div class="pick">
+      <label class="primary">Choose an XLSX file
+        <input type="file" id="file" accept=".xlsx" aria-label="Choose an XLSX file" aria-describedby="privacy">
+      </label>
+      <small id="privacy">Checked locally. No file upload.</small>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to calculate the checks in your browser.</noscript>
+  <section class="bench" aria-label="Check a workbook">
+    <form id="settings" novalidate autocomplete="off">
+      <h2>Set up the check</h2>
+      <p id="source">Workshop quote · Example</p>
+      <div class="examples">
+        <label for="example">Try an example</label>
+        <select id="example">
+          <option value="miss">Missing row</option>
+          <option value="ok">Correct formula</option>
+          <option value="fixed">Hardcoded total</option>
+        </select>
+      </div>
+      <div class="fields">
+        <label>Input range<input id="inputs" type="text" value="B3:B7" maxlength="24" spellcheck="false"></label>
+        <label>Total cell<input id="output" type="text" value="B9" maxlength="10" spellcheck="false"></label>
+        <label>Change per input<input id="step" type="number" step="any" value="7" required></label>
+        <label>Expected change<input id="expected" type="number" step="any" value="7" required></label>
+      </div>
+      <p class="hint">Each test changes just one input and recalculates the total from scratch. Your file stays unchanged.</p>
+      <button type="submit" class="primary" id="run">Check total <span aria-hidden="true">→</span></button>
+    </form>
+    <section id="report" tabindex="-1" aria-labelledby="title">
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <p id="badge">Example</p>
+        <h2 id="title">Check results</h2>
+        <p id="description"></p>
+      </div>
+      <div id="detail" hidden>
+        <div class="formula"><span id="address"></span><code id="formula"></code><strong id="base"></strong></div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Individual changes and totals">
+          <table>
+            <thead><tr><th>Cell</th><th>Input edit</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+            <tbody id="edits"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="hint"></p>
+      </div>
+    </section>
+  </section>
+  <details>
+    <summary>Supported files and calculation limits</summary>
+    <p>Choose one trusted, unencrypted <code>.xlsx</code> worksheet, up to 5 MB compressed, 20 MB expanded and 30,000 stored cells. Each XML part read must be at most 5 MB. No macros, array formulas, data tables, workbook links or data connections. Use a current browser with raw DEFLATE support.</p>
+    <p>Enter 1–100 numeric literals in a single rectangular range and a separate total cell. Its value must be a number or a simple <code>=SUM(B3:B7)</code> with up to 10,000 numeric literals. References must be within A1:IV10000. Blanks, dates, text and nested formulas are unsupported in the tested ranges. Enter percentages as their underlying decimals.</p>
+    <p>Only the chosen cells and direct SUM inputs are checked. This uses browser numbers and an absolute tolerance of 0.0000001. A pass applies only to the changes you tested. Other errors may remain.</p>
+    <p>For supported arithmetic, nested formulas, selecting a worksheet or comparing with a reference workbook, see the <a href="https://github.com/tttpppf/sheetcase">SheetCase command line tool</a>. Its calculation engine and workbook checks differ.</p>
+  </details>
+  <section id="guides">
+    <h2>Excel checks you can repeat</h2>
+    <div class="links">
+      <a href="./guides/missing-row.html">Find a row missing from a SUM <span aria-hidden="true">↗</span></a>
+      <a href="./guides/hardcoded-total.html">Spot a hardcoded total <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <p><strong>Privacy.</strong> Workbook contents stay in this tab. No analytics or remote scripts. To clear the selected data, switch to an example or close this tab.</p>
+  <p><strong>Optional feedback.</strong> <a href="https://github.com/tttpppf/sheetcase/issues/new?template=usage.md">Share how you used the checker in a public GitHub issue ↗</a> using invented cell values. Keep private files and client details out of the report.</p>
+</footer>
+</body>
+</html>
