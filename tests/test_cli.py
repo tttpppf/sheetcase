@@ -1,4 +1,4 @@
-"""End-to-end checks for the local workbook CLI."""
+"""End-to-end checks for the CLI and the self-contained plugin."""
 
 import json
 import subprocess
@@ -9,7 +9,9 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = ROOT / "plugins/sheetcase/skills/check/scripts/check.py"
+EXAMPLES = ROOT / "examples"
 GOOD = EXAMPLES / "ok.xlsx"
 MISSED = EXAMPLES / "miss.xlsx"
 FIXED = EXAMPLES / "fixed-number.xlsx"
@@ -43,10 +45,7 @@ class CliTests(unittest.TestCase):
         tol=None,
         redact=False,
     ):
-        command = [
-            sys.executable,
-            "-m",
-            "sheetcase",
+        args = [
             str(path),
             "--sheet",
             sheet,
@@ -58,11 +57,12 @@ class CliTests(unittest.TestCase):
             str(step),
         ]
         if reference is None:
-            command.extend(["--expect-change", str(delta)])
+            args.extend(["--expect-change", str(delta)])
         else:
-            command.extend(["--reference", str(reference)])
+            args.extend(["--reference", str(reference)])
         if tol is not None:
-            command.extend(["--tol", str(tol)])
+            args.extend(["--tol", str(tol)])
+        command = [sys.executable, "-m", "sheetcase", *args]
         if redact:
             command.append("--redact")
 
@@ -74,7 +74,25 @@ class CliTests(unittest.TestCase):
         self.assertEqual(report["status"], status)
         if status == "inconclusive" and not redact:
             self.assertTrue(report["reason"])
+        self.check_plugin(args, code, report)
         return report
+
+    def check_plugin(self, args, code, report):
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-S", str(PLUGIN), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, code, result.stderr or result.stdout)
+        self.assertEqual(result.stderr, "")
+        expected = {"status": report["status"]}
+        if code == 2:
+            expected["reason"] = "Cannot verify this workbook or rule."
+        else:
+            expected["edits"] = report["edits"]
+            expected["failures"] = [{"input": f["input"]} for f in report["failures"]]
+        self.assertEqual(json.loads(result.stdout), expected)
 
     def test_all_five_edits_pass_with_negative_step(self):
         report = self.check(GOOD, "pass", step=-7, delta=-7)
@@ -123,6 +141,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(
             report, {"status": "fail", "edits": 1, "failures": [{"input": None}]}
         )
+
+    def test_rounding_and_indirect_references(self):
+        path = self.workbook(
+            B3=2.5, B4="=ROUND(B3,0)+ROUNDUP(B3,0)", B9="=B4+MIN(B3,3)"
+        )
+        report = self.check(path, "pass", inputs="B3", step=0.625, delta=1.5)
+        self.assertEqual(report["baseline"], 8.5)
+
+    def test_aggregates_ignore_empty_and_text_cells(self):
+        path = self.workbook(B3=2, B5="label", B9="=MIN(B3:B5)+SUM(B3,B4,B5)")
+        self.check(path, "pass", inputs="B3", delta=14)
 
     def test_redaction_omits_workbook_data_and_formula(self):
         report = self.check(MISSED, "fail", redact=True)
@@ -174,7 +203,7 @@ class CliTests(unittest.TestCase):
                 self.check(GOOD, "inconclusive", **options)
 
     def test_unsupported_or_unevaluable_cells_are_inconclusive(self):
-        for output in ("=Other!B3", "=1/B3", True, None):
+        for output in ("=Other!B3", "=1/B3", "=0^0+B3", True, None):
             with self.subTest(output=output):
                 path = self.workbook(B3=0, B9=output)
                 self.check(path, "inconclusive", inputs="B3")
@@ -206,6 +235,9 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(r.returncode, 2)
         self.assertNotIn("Private entry", r.stderr + r.stdout)
+        self.check_plugin(
+            [str(GOOD), "--step", "Private entry"], 2, {"status": "inconclusive"}
+        )
 
     def test_malformed_formulas_never_look_like_mismatches(self):
         for formula in ("=B3+B4)", "=SUM(B3:B4", "=SUM(B3:B4))", "=B3 +"):
