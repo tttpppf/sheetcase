@@ -1,6 +1,6 @@
 {
   "name": "sheetcase",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check how a local XLSX formula responds to changes in its inputs.",
   "author": { "name": "tttpppf" },
   "license": "MIT"
