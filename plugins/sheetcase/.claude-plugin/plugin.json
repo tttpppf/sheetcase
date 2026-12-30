@@ -1,7 +1,7 @@
 {
   "name": "sheetcase",
-  "version": "0.2.0",
-  "description": "Check how a local XLSX formula responds to changes in its inputs.",
+  "version": "0.3.0",
+  "description": "Find omitted, double-counted or reversed inputs in spreadsheet formulas and compare reported changes with an independent rule.",
   "author": { "name": "tttpppf" },
   "license": "MIT"
 }

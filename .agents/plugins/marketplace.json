@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "sheetcase",
-      "source": { "source": "local", "path": "./plugins/sheetcase" },
+      "source": { "source": "local", "path": "./plugins/codex/sheetcase" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"
     }

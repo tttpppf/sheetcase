@@ -1,21 +1,15 @@
 # SheetCase
 
-An Excel total can look right when the last charge is zero, even if the formula omits that row. SheetCase changes each intended input separately in memory, recalculates the output and reports which edits disagree with your rule.
+A quote can show the right total while the last charge is zero. What happens when that charge changes? SheetCase traces how each intended input affects a spreadsheet total. It can find a missing row, a double count or a sign error without needing the original amounts.
 
-## Requirements
+## Try a check
 
-Use a local session with Python 3.10 or later and access to the workbooks. SheetCase runs the included `skills/check/scripts/check.py` in isolated mode on request. It uses only Python’s standard library. It has no package dependencies, setup commands, hooks, network calls or background processes.
+1. **Missing charge.** “/sheetcase:check B9 is =SUM(B3:B6). Each numeric input in B3:B7 should raise B9 by 7 when I add 7 to that input alone.” B7 contributes zero.
+2. **Overlapping ranges.** “/sheetcase:check D8 is =SUM(D2:D4)+SUM(D4:D6). For each numeric input D2:D6, subtracting 3 from that cell alone should reduce D8 by 3.” D4 reduces the total by 6.
+3. **Reported results.** “/sheetcase:check I reset after each edit. Adding 5 to C2, C3 and C4 separately should raise C6 by 5 each time. I observed changes of 5, 0 and 5 respectively.” Only C3 misses the rule.
 
-## Three checks to try
+## Scope and privacy
 
-These examples use the sample workbooks in the SheetCase repository. Substitute your own paths and supply the expected behavior independently of the formula you are testing.
+Provide a short formula and any relevant intermediate formulas, or changes you observed. Give the intended inputs independently of the formula. Use synthetic amounts and omit confidential details. Anything you share is visible in the conversation.
 
-1. **Find a missing charge.** “/sheetcase:check Use examples/miss.xlsx, sheet Quote. Add 7 to each cell in B3:B7 separately. B9 should rise by 7 each time.” Only B7 fails.
-2. **Verify the correction.** “/sheetcase:check Use examples/ok.xlsx, sheet Quote. Add 7 to each cell in B3:B7 separately. B9 should rise by 7 each time.” All five edits pass.
-3. **Compare two exports.** “/sheetcase:check Compare examples/fixed-number.xlsx with the approved reference examples/ok.xlsx. Use sheet Quote, inputs B3:B7, step 7 and output B9.” The starting totals agree. All five edits fail.
-
-## Data and limits
-
-The checker reads the named workbook and optional reference locally. It leaves both files unchanged. The assistant can see your prompt, paths, test parameters, status, counts and failing addresses. Reports omit workbook amounts and formulas. Your client or organization may retain prompts and logs.
-
-Use small, trusted XLSX files up to 5 MB each, with up to 100 numeric inputs and one separate output. The checker supports numeric literals, same-sheet arithmetic and a subset of SUM, MIN, MAX, ROUND and ROUNDUP. It ignores cached totals. Unsupported calculations are inconclusive. A pass covers only the specified edits. Confirm production results in Excel.
+This skill works entirely in the conversation. It opens no files, calls no tools and makes no changes. Formula predictions can differ from spreadsheet results. Verify important findings on a copy of the workbook.

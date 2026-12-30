@@ -71,7 +71,7 @@ Alternatively, supply `reference` instead of `expect-change`. The optional `tole
 
 ## Agents and MCP
 
-[Claude Code and Codex installation instructions](INTEGRATIONS.md) cover the shared skill. In Claude Code you can install it with `/plugin install sheetcase --marketplace tttpppf/sheetcase`. Both plugins include a local Python 3.10+ checker that uses only the standard library and always redacts workbook amounts and formulas. It evaluates a numeric subset of the CLI’s supported formulas without Formualizer. No hooks run automatically.
+[Claude Code and Codex installation instructions](INTEGRATIONS.md) cover two ways to check a total. The Claude skill predicts changes from formulas or compares observed results you share in chat. It has no file access. The Codex plugin tests a local XLSX file using Python 3.10+ and the standard library. It redacts workbook amounts and formulas. Neither plugin runs hooks.
 
 For an MCP client, start the optional local stdio server from this checkout.
 

@@ -1,4 +1,4 @@
-"""End-to-end checks for the CLI and the self-contained plugin."""
+"""End-to-end checks for the CLI and the Codex plugin."""
 
 import json
 import subprocess
@@ -10,11 +10,39 @@ from pathlib import Path
 from openpyxl import Workbook
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = ROOT / "plugins/sheetcase/skills/check/scripts/check.py"
+CODEX_MARKET = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+PLUGIN = (
+    ROOT
+    / CODEX_MARKET["plugins"][0]["source"]["path"]
+    / "skills/check/scripts/check.py"
+)
 EXAMPLES = ROOT / "examples"
 GOOD = EXAMPLES / "ok.xlsx"
 MISSED = EXAMPLES / "miss.xlsx"
 FIXED = EXAMPLES / "fixed-number.xlsx"
+
+
+class PluginLayoutTests(unittest.TestCase):
+    def test_claude_submission_contains_only_the_reviewed_skill_files(self):
+        market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        folder = ROOT / market["plugins"][0]["source"]
+        self.assertEqual(folder, ROOT / "plugins/sheetcase")
+        files = {
+            path.relative_to(folder).as_posix()
+            for path in folder.rglob("*")
+            if path.is_file() or path.is_symlink()
+        }
+        self.assertEqual(
+            files,
+            {
+                ".claude-plugin/icon.png",
+                ".claude-plugin/plugin.json",
+                "README.md",
+                "skills/check/SKILL.md",
+            },
+        )
+        for name in files:
+            self.assertTrue((folder / name).resolve().is_relative_to(folder))
 
 
 class CliTests(unittest.TestCase):
