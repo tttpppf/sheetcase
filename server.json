@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tttpppf/sheetcase",
+  "title": "SheetCase",
+  "description": "Test an XLSX total against input edits on one local worksheet. Report failing cell addresses.",
+  "repository": {
+    "url": "https://github.com/tttpppf/sheetcase",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://tttpppf.github.io/sheetcase/guides/mcp.html"
+}

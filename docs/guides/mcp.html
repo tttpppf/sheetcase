@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install the SheetCase MCP server over stdio and test a local Excel total against an independent expected change.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'">
+  <title>Run SheetCase as a local MCP server · Setup guide</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Primary">
+    <a class="brand" href="../" aria-label="SheetCase home">
+      <svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="currentColor"/>
+        <path d="M8 10h20M8 17h10M8 24h6M14 10v14M20 23l3 3 6-8" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>SheetCase
+    </a>
+    <a href="../#guides">Guides</a>
+    <a href="https://github.com/tttpppf/sheetcase">GitHub ↗</a>
+  </nav>
+</header>
+<main class="wrap guide">
+  <p class="kicker">SheetCase 0.1.0 / Manual installation</p>
+  <h1>Run SheetCase as a local MCP server</h1>
+  <p>Give a trusted MCP client a local tool to check a spreadsheet total. The server loads one worksheet into memory at startup and reports failing cell addresses. It uses stdio and opens no network port. No SheetCase account or API key is required.</p>
+
+  <h2>1. Install the pinned release</h2>
+  <p>Use Git, <a href="https://docs.astral.sh/uv/">uv</a> and a desktop or command-line client that can launch local MCP processes. Run these commands in a new directory. The first install downloads Python and dependencies as needed.</p>
+  <pre id="install">git clone --depth 1 --branch v0.1.0 https://github.com/tttpppf/sheetcase.git
+cd sheetcase
+uv sync --locked --no-dev --extra mcp --python 3.12.16
+pwd</pre>
+  <p>Use the path printed by <code>pwd</code> in the next step. The sample workbook contains only invented data.</p>
+
+  <h2>2. Point your client at one workbook</h2>
+  <p>For clients that support <code>mcpServers</code> JSON, merge the following entry into your local configuration. Replace both occurrences of <code>/path/to/sheetcase</code> with the absolute path from step 1. If the client cannot find uv, use its absolute path as the command. For other clients, copy the command and argument list into their stdio settings.</p>
+  <pre id="config">{
+  &quot;mcpServers&quot;: {
+    &quot;sheetcase&quot;: {
+      &quot;command&quot;: &quot;uv&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;--locked&quot;,
+        &quot;--no-dev&quot;,
+        &quot;--extra&quot;,
+        &quot;mcp&quot;,
+        &quot;--python&quot;,
+        &quot;3.12.16&quot;,
+        &quot;--project&quot;,
+        &quot;/path/to/sheetcase&quot;,
+        &quot;python&quot;,
+        &quot;-m&quot;,
+        &quot;sheetcase.mcp&quot;,
+        &quot;/path/to/sheetcase/examples/miss.xlsx&quot;,
+        &quot;--sheet&quot;,
+        &quot;Quote&quot;
+      ]
+    }
+  }
+}</pre>
+
+  <h2>3. Check the sample</h2>
+  <p>Restart the connection. Ask your client to call <code>check_delta</code> with these arguments.</p>
+  <pre id="call">{
+  &quot;inputs&quot;: &quot;B3:B7&quot;,
+  &quot;output&quot;: &quot;B9&quot;,
+  &quot;step&quot;: 7,
+  &quot;expect_change&quot;: 7
+}</pre>
+  <p>This adds 7 to each input separately. Each edit should raise the total in B9 by 7. The sample formula stops at B6, so the expected response identifies the omitted B7.</p>
+  <pre id="result">{
+  &quot;status&quot;: &quot;fail&quot;,
+  &quot;edits&quot;: 5,
+  &quot;failures&quot;: [
+    {
+      &quot;input&quot;: &quot;B7&quot;
+    }
+  ]
+}</pre>
+  <p>Change the example filename to <code>ok.xlsx</code> and restart. All five edits should pass. For a visual comparison, <a href="../?example=miss">open the same example in the browser</a>.</p>
+
+  <h2>Using your own files</h2>
+  <p>Replace the sample path and worksheet name in the startup arguments. Restart after changing either the file or the configuration. The running server uses its starting snapshot. Use uppercase A1 references, up to 100 numeric inputs, one separate output and a nonzero step. An optional <code>tol</code> sets the absolute tolerance, which defaults to 0.0000001.</p>
+  <p>The tool reports <code>pass</code>, <code>fail</code> or <code>inconclusive</code>. A pass covers only the specified edits. The engine supports limited same-sheet arithmetic. Confirm production results in Excel. See <a href="https://github.com/tttpppf/sheetcase/tree/v0.1.0#limits-and-privacy">file and formula limits</a>.</p>
+  <p>Use only trusted workbooks and clients. The checker leaves files unchanged and returns counts and failing addresses without cell amounts. A client can still infer information by varying the checks. Paths, parameters and results may enter its logs or model context. Avoid sharing sensitive data.</p>
+  <p><a href="https://github.com/tttpppf/sheetcase/releases/tag/v0.1.0">Release and checksums</a> · <a href="https://github.com/tttpppf/sheetcase/issues">Public support</a> · <a href="../#guides">All guides</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+name: Publish MCP listing
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'tttpppf/sheetcase'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify setup page and publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 30 \
+            'https://tttpppf.github.io/sheetcase/guides/mcp.html' -o "$RUNNER_TEMP/mcp.html"
+          cmp docs/guides/mcp.html "$RUNNER_TEMP/mcp.html"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --max-time 60 \
+            'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.58/mcp-publisher_linux_amd64.tar.gz' \
+            -o mcp.tar.gz
+          echo '182004146bec2ba86963b59192a5be8eda85ebb3d70fd005e55a5233bb2f7637  mcp.tar.gz' | sha256sum -c -
+          tar -xzf mcp.tar.gz mcp-publisher
+      - name: Validate and publish the manual installation listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          publisher="$RUNNER_TEMP/mcp-publisher"
+          "$publisher" validate server.json --offline
+          "$publisher" login github-oidc
+          "$publisher" validate server.json --online
+          "$publisher" publish --skip-existing
